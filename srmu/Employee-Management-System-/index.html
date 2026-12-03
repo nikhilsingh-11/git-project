@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMS Project — Employee Management System</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-6px)' },
+              '40%, 80%': { transform: 'translateX(6px)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(8px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            toastIn: {
+              '0%': { opacity: '0', transform: 'translateX(24px) scale(0.96)' },
+              '100%': { opacity: '1', transform: 'translateX(0) scale(1)' },
+            }
+          },
+          animation: {
+            shake: 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+            fadeIn: 'fadeIn 0.25s ease-out forwards',
+            toastIn: 'toastIn 0.25s ease-out forwards',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-700 overflow-x-hidden">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" aria-live="polite" class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <section id="login-view" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 relative overflow-hidden">
+    <!-- Subtle Decorative Glows -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-violet-500/20 blur-3xl"></div>
+
+    <!-- Split Login Card -->
+    <div id="login-card" class="relative z-10 w-full max-w-4xl bg-white rounded-3xl shadow-2xl shadow-black/40 overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-white/10">
+      
+      <!-- Left Branding Panel -->
+      <div class="md:col-span-5 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-8 sm:p-10 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-3 mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-display font-bold text-xl tracking-tight block leading-none">EMS Project</span>
+              <span class="text-xs text-indigo-200 font-medium">Workforce Portal</span>
+            </div>
+          </div>
+
+          <h1 class="font-display text-2xl sm:text-3xl font-bold leading-tight mb-3">
+            Employee Management, System.
+          </h1>
+          <p class="text-indigo-100/80 text-sm leading-relaxed">
+            A modern web interface crafted for your Python CSV-based Employee Management System (<code class="text-white/95 bg-white/10 px-1.5 py-0.5 rounded-md text-xs">employees.csv</code>).
+          </p>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/15 space-y-2.5 text-xs text-indigo-100/90">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0">✓</span>
+            <span>Instant Search across all 7 employee fields</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0">✓</span>
+            <span>100% compatible CSV Import &amp; Export</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center shrink-0">✓</span>
+            <span>Real-time Payroll &amp; Workforce Analytics</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Form Panel -->
+      <div class="md:col-span-7 p-8 sm:p-10 md:p-12 flex flex-col justify-center bg-white">
+        <div class="mb-7">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+            Admin Access
+          </span>
+          <h2 class="font-display text-2xl font-bold text-slate-900">Welcome back</h2>
+          <p class="text-sm text-slate-500 mt-1">Enter your administrator password to access the directory.</p>
+        </div>
+
+        <form id="login-form" class="space-y-5" novalidate>
+          <div>
+            <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Admin Password
+            </label>
+            <div class="relative">
+              <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <input
+                type="password"
+                id="login-password"
+                autocomplete="current-password"
+                placeholder="Enter password..."
+                required
+                class="w-full pl-11 pr-12 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition text-sm"
+              />
+              <button
+                type="button"
+                id="toggle-password-btn"
+                aria-label="Toggle password visibility"
+                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-slate-600 transition"
+              >
+                <!-- Eye Icon (Show) -->
+                <svg id="eye-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <!-- Eye Off Icon (Hide) -->
+                <svg id="eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+            <p id="login-error-msg" class="hidden text-xs font-medium text-rose-600 mt-2 flex items-center gap-1.5">
+              <span>Incorrect password. Please try again.</span>
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Sign In to Dashboard</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+
+        <!-- Subtle Demo Password Hint -->
+        <div class="mt-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+          <div class="text-xs text-slate-500">
+            <span class="font-medium text-slate-700">Demo Password:</span>
+            <code class="ml-1 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-indigo-600 font-semibold">ANURAGMAURYA</code>
+          </div>
+          <button
+            type="button"
+            id="autofill-btn"
+            class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg transition shrink-0 cursor-pointer"
+          >
+            Auto-fill
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MAIN DASHBOARD LAYOUT ==================== -->
+  <div id="dashboard-view" class="hidden min-h-screen flex bg-slate-50">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Left Sidebar (Deep Slate / Indigo SaaS Style) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-68 bg-slate-900 text-slate-300 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out border-r border-slate-800 shrink-0">
+      <div>
+        <!-- Sidebar Brand Header -->
+        <div class="h-18 px-6 py-5 flex items-center justify-between border-b border-slate-800/90">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-display font-bold text-white text-base leading-tight">EMS Project</h1>
+              <p class="text-[11px] text-slate-400">employees.csv Sync</p>
+            </div>
+          </div>
+          <!-- Close Button (Mobile Only) -->
+          <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav class="p-4 space-y-1.5">
+          <p class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Management</p>
+
+          <button type="button" id="nav-directory" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-indigo-600/15 text-indigo-300 font-medium text-sm border border-indigo-500/25 transition cursor-pointer">
+            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Anurag Employees management system </span>
+          </button>
+
+          <button type="button" id="nav-add-employee" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white font-medium text-sm transition cursor-pointer">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+            <span>Add Employee</span>
+          </button>
+
+          <p class="px-3 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Data &amp; CSV</p>
+
+          <button type="button" id="nav-import-csv" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white font-medium text-sm transition cursor-pointer">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Import CSV</span>
+          </button>
+
+          <button type="button" id="nav-export-csv" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white font-medium text-sm transition cursor-pointer">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+
+          <!-- Hidden File Input for CSV Import -->
+          <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" />
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer / Logout -->
+      <div class="p-4 border-t border-slate-800/90 space-y-3">
+        <div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-800/60">
+          <div class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">
+            SS
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white truncate">Anurag Maurya</p>
+            <p class="text-[11px] text-slate-400 truncate">System Administrator</p>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/15 hover:text-rose-400 text-slate-300 font-medium text-sm border border-transparent hover:border-rose-500/25 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Navigation Bar (Mobile & Desktop Header) -->
+      <header class="sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile Hamburger -->
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition" aria-label="Open menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 truncate">Anurag Employees management system </h2>
+            <p class="text-xs text-slate-500 hidden sm:block">Manage records, payroll, and sync seamlessly with <code class="text-indigo-600 font-medium">employees.csv</code></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" id="header-export-btn" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm transition cursor-pointer">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" id="header-add-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm shadow-indigo-600/25 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span class="hidden xs:inline">Add Employee</span>
+            <span class="xs:hidden">Add</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Content Wrapper -->
+      <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1440px] w-full mx-auto">
+
+        <!-- ==================== SUMMARY KPI CARDS ==================== -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+          <!-- KPI 1: Total Employees -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-indigo-200/80 transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Employees</span>
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+            </div>
+            <div id="kpi-total-employees" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">0</div>
+            <p class="text-xs text-slate-400 mt-1">Active records in directory</p>
+          </div>
+
+          <!-- KPI 2: Total Monthly Payroll -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-emerald-200/80 transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Payroll</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <div id="kpi-total-payroll" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">₹0</div>
+            <p class="text-xs text-slate-400 mt-1">Combined monthly salaries</p>
+          </div>
+
+          <!-- KPI 3: Average Salary -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-violet-200/80 transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Salary</span>
+              <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+            </div>
+            <div id="kpi-avg-salary" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">₹0</div>
+            <p class="text-xs text-slate-400 mt-1">Per employee average</p>
+          </div>
+
+          <!-- KPI 4: Average Age -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-amber-200/80 transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Age</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <div id="kpi-avg-age" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">0 yrs</div>
+            <p class="text-xs text-slate-400 mt-1">Workforce demographic mean</p>
+          </div>
+        </section>
+
+        <!-- ==================== EMPLOYEES TABLE CARD ==================== -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <!-- Table Toolbar: Live Search & Record Count -->
+          <div class="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+              <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="Search by ID, name, age, salary, phone, or address..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition"
+              />
+              <button
+                type="button"
+                id="clear-search-btn"
+                aria-label="Clear search"
+                class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+              <span id="record-count-badge" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+                Showing 0 records
+              </span>
+            </div>
+          </div>
+
+          <!-- Responsive Table Wrapper -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 pl-5 pr-3 whitespace-nowrap">Employee</th>
+                  <th class="py-3.5 px-3 whitespace-nowrap">Employee ID</th>
+                  <th class="py-3.5 px-3 whitespace-nowrap">Age</th>
+                  <th class="py-3.5 px-3 whitespace-nowrap">Salary</th>
+                  <th class="py-3.5 px-3 whitespace-nowrap">Phone NO</th>
+                  <th class="py-3.5 px-3 whitespace-nowrap">Address</th>
+                  <th class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employee-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Rows injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State (Shown when 0 records or no search match) -->
+          <div id="empty-state" class="hidden py-14 px-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <h3 id="empty-state-title" class="font-display font-bold text-slate-800 text-base">No employees found</h3>
+            <p id="empty-state-desc" class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Get started by adding your first employee or importing an existing employees.csv file.</p>
+            <div class="mt-5 flex items-center justify-center gap-3">
+              <button type="button" id="empty-action-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+                <span>Add Employee</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. ADD / MODIFY EMPLOYEE MODAL ==================== -->
+  <div id="employee-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200/80 animate-fadeIn">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div>
+          <h3 id="modal-title" class="font-display text-lg font-bold text-slate-900">Add New Employee</h3>
+          <p id="modal-subtitle" class="text-xs text-slate-500">Fill in all 7 employee record fields below.</p>
+        </div>
+        <button type="button" id="close-modal-btn" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="employee-form" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Employee ID -->
+          <div>
+            <label for="field-empId" class="block text-xs font-semibold text-slate-700 mb-1.5">Employee ID <span class="text-rose-500">*</span></label>
+            <input type="text" id="field-empId" required placeholder="e.g. EMP106" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Age -->
+          <div>
+            <label for="field-age" class="block text-xs font-semibold text-slate-700 mb-1.5">Age <span class="text-rose-500">*</span></label>
+            <input type="number" id="field-age" required min="16" max="100" placeholder="e.g. 28" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- First Name -->
+          <div>
+            <label for="field-firstName" class="block text-xs font-semibold text-slate-700 mb-1.5">First Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="field-firstName" required placeholder="e.g. Kabir" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Last Name -->
+          <div>
+            <label for="field-lastName" class="block text-xs font-semibold text-slate-700 mb-1.5">Last Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="field-lastName" required placeholder="e.g. Mehta" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Salary -->
+          <div>
+            <label for="field-salary" class="block text-xs font-semibold text-slate-700 mb-1.5">Salary (₹ INR) <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm font-medium">₹</span>
+              <input type="number" id="field-salary" required min="0" step="1" placeholder="e.g. 65000" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition" />
+            </div>
+          </div>
+
+          <!-- Phone NO -->
+          <div>
+            <label for="field-phoneNo" class="block text-xs font-semibold text-slate-700 mb-1.5">Phone NO <span class="text-rose-500">*</span></label>
+            <input type="tel" id="field-phoneNo" required placeholder="e.g. +91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition" />
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div>
+          <label for="field-address" class="block text-xs font-semibold text-slate-700 mb-1.5">Address <span class="text-rose-500">*</span></label>
+          <input type="text" id="field-address" required placeholder="e.g. Sector 18, Gurugram, Haryana" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 transition" />
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-sm transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="save-modal-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-600/25 transition cursor-pointer">
+            Save Employee
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 4. DELETE CONFIRMATION MODAL ==================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200/80 animate-fadeIn">
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold text-slate-900">Remove Employee?</h3>
+          <p class="text-sm text-slate-500 mt-1">
+            Are you sure you want to permanently remove <strong id="delete-emp-name" class="text-slate-800"></strong> (<span id="delete-emp-id" class="font-mono text-xs text-slate-600"></span>)? This action cannot be undone.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button type="button" id="cancel-delete-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium text-sm transition cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="confirm-delete-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm shadow-rose-600/25 transition cursor-pointer">
+          Yes, Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------- CONFIGURATION & CONSTANTS --------------------
+      const VALID_PASSWORD = 'ANURAGMAURYA'; // Matches EMS.py
+      const STORAGE_KEY = 'ems_employees_records_v1';
+      const AUTH_STORAGE_KEY = 'ems_auth_session_v1';
+
+      // Exact CSV Headers matching EMS.py
+      const CSV_HEADERS = [
+        'Employee ID',
+        'First Name',
+        'Last Name',
+        'Age',
+        'Salary',
+        'Phone NO',
+        'Address'
+      ];
+
+      // 5 Realistic Indian Sample Records (Loaded only on first visit)
+      const SAMPLE_EMPLOYEES = [
+        {
+          empId: 'EMP101',
+          firstName: 'Aarav',
+          lastName: 'Sharma',
+          age: 29,
+          salary: 78000,
+          phoneNo: '+91 98765 43210',
+          address: 'Sector 62, Noida, UP'
+        },
+        {
+          empId: 'EMP102',
+          firstName: 'Priya',
+          lastName: 'Verma',
+          age: 26,
+          salary: 64000,
+          phoneNo: '+91 98112 34567',
+          address: 'Indiranagar, Bengaluru, KA'
+        },
+        {
+          empId: 'EMP103',
+          firstName: 'Rohan',
+          lastName: 'Kulkarni',
+          age: 34,
+          salary: 96000,
+          phoneNo: '+91 97654 12345',
+          address: 'Baner Road, Pune, MH'
+        },
+        {
+          empId: 'EMP104',
+          firstName: 'Ananya',
+          lastName: 'Iyer',
+          age: 28,
+          salary: 85000,
+          phoneNo: '+91 98401 67890',
+          address: 'Adyar, Chennai, TN'
+        },
+        {
+          empId: 'EMP105',
+          firstName: 'Vikram',
+          lastName: 'Singh',
+          age: 31,
+          salary: 72000,
+          phoneNo: '+91 99105 55432',
+          address: 'Gomti Nagar, Lucknow, UP'
+        }
+      ];
+
+      // Avatar color palette for visual polish
+      const AVATAR_COLORS = [
+        'bg-indigo-100 text-indigo-700',
+        'bg-emerald-100 text-emerald-700',
+        'bg-violet-100 text-violet-700',
+        'bg-amber-100 text-amber-700',
+        'bg-sky-100 text-sky-700',
+        'bg-rose-100 text-rose-700'
+      ];
+
+      // -------------------- APPLICATION STATE --------------------
+      let employees = [];
+      let searchQuery = '';
+      let editingEmpId = null;
+      let pendingDeleteId = null;
+
+      // -------------------- DOM REFERENCES --------------------
+      const loginView = document.getElementById('login-view');
+      const loginCard = document.getElementById('login-card');
+      const loginForm = document.getElementById('login-form');
+      const loginPasswordInput = document.getElementById('login-password');
+      const loginErrorMsg = document.getElementById('login-error-msg');
+      const togglePasswordBtn = document.getElementById('toggle-password-btn');
+      const eyeOpen = document.getElementById('eye-open');
+      const eyeClosed = document.getElementById('eye-closed');
+      const autofillBtn = document.getElementById('autofill-btn');
+
+      const dashboardView = document.getElementById('dashboard-view');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      const openSidebarBtn = document.getElementById('open-sidebar-btn');
+      const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+      const navDirectory = document.getElementById('nav-directory');
+      const navAddEmployee = document.getElementById('nav-add-employee');
+      const navImportCsv = document.getElementById('nav-import-csv');
+      const navExportCsv = document.getElementById('nav-export-csv');
+      const csvFileInput = document.getElementById('csv-file-input');
+      const logoutBtn = document.getElementById('logout-btn');
+
+      const headerAddBtn = document.getElementById('header-add-btn');
+      const headerExportBtn = document.getElementById('header-export-btn');
+
+      const kpiTotalEmployees = document.getElementById('kpi-total-employees');
+      const kpiTotalPayroll = document.getElementById('kpi-total-payroll');
+      const kpiAvgSalary = document.getElementById('kpi-avg-salary');
+      const kpiAvgAge = document.getElementById('kpi-avg-age');
+
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const recordCountBadge = document.getElementById('record-count-badge');
+      const tableBody = document.getElementById('employee-table-body');
+      const emptyState = document.getElementById('empty-state');
+      const emptyStateTitle = document.getElementById('empty-state-title');
+      const emptyStateDesc = document.getElementById('empty-state-desc');
+      const emptyActionBtn = document.getElementById('empty-action-btn');
+
+      // Add/Edit Modal elements
+      const employeeModal = document.getElementById('employee-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalSubtitle = document.getElementById('modal-subtitle');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const cancelModalBtn = document.getElementById('cancel-modal-btn');
+      const saveModalBtn = document.getElementById('save-modal-btn');
+      const employeeForm = document.getElementById('employee-form');
+
+      const fieldEmpId = document.getElementById('field-empId');
+      const fieldFirstName = document.getElementById('field-firstName');
+      const fieldLastName = document.getElementById('field-lastName');
+      const fieldAge = document.getElementById('field-age');
+      const fieldSalary = document.getElementById('field-salary');
+      const fieldPhoneNo = document.getElementById('field-phoneNo');
+      const fieldAddress = document.getElementById('field-address');
+
+      // Delete Modal elements
+      const deleteModal = document.getElementById('delete-modal');
+      const deleteEmpName = document.getElementById('delete-emp-name');
+      const deleteEmpId = document.getElementById('delete-emp-id');
+      const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+      const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+      const toastContainer = document.getElementById('toast-container');
+
+      // -------------------- UTILITY HELPERS --------------------
+
+      /**
+       * Format a numeric value as Indian Rupees (₹ INR).
+       */
+      const inrFormatter = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0
+      });
+
+      function formatINR(amount) {
+        const num = Number(amount);
+        return isNaN(num) ? '₹0' : inrFormatter.format(num);
+      }
+
+      /**
+       * Escape HTML entities to prevent XSS when injecting user text.
+       */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * Get initials from First Name and Last Name.
+       */
+      function getInitials(firstName, lastName) {
+        const f = (firstName || '').trim().charAt(0).toUpperCase();
+        const l = (lastName || '').trim().charAt(0).toUpperCase();
+        return (f + l) || 'EM';
+      }
+
+      /**
+       * Pick a deterministic avatar color based on Employee ID.
+       */
+      function getAvatarColor(idStr) {
+        let hash = 0;
+        const s = String(idStr || '');
+        for (let i = 0; i < s.length; i++) {
+          hash = s.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+      }
+
+      /**
+       * Show sleek toast notification.
+       * @param {string} message - Message to display
+       * @param {'success'|'error'|'info'} type - Visual style
+       */
+      function showToast(message, type = 'success') {
+        const styles = {
+          success: {
+            border: 'border-emerald-200',
+            iconBg: 'bg-emerald-100 text-emerald-600',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />'
+          },
+          error: {
+            border: 'border-rose-200',
+            iconBg: 'bg-rose-100 text-rose-600',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />'
+          },
+          info: {
+            border: 'border-indigo-200',
+            iconBg: 'bg-indigo-100 text-indigo-600',
+            icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />'
+          }
+        };
+
+        const cfg = styles[type] || styles.info;
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto flex items-center gap-3 bg-white border ${cfg.border} shadow-lg shadow-slate-900/10 rounded-xl px-4 py-3 animate-toastIn`;
+        toast.innerHTML = `
+          <div class="w-7 h-7 rounded-lg ${cfg.iconBg} flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">${cfg.icon}</svg>
+          </div>
+          <p class="text-sm font-medium text-slate-800 leading-snug flex-1">${escapeHtml(message)}</p>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(16px)';
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+
+      // -------------------- STORAGE MANAGEMENT --------------------
+
+      function loadEmployees() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw === null) {
+            employees = [...SAMPLE_EMPLOYEES];
+            saveEmployees();
+          } else {
+            const parsed = JSON.parse(raw);
+            employees = Array.isArray(parsed) ? parsed : [...SAMPLE_EMPLOYEES];
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage:', err);
+          employees = [...SAMPLE_EMPLOYEES];
+        }
+      }
+
+      function saveEmployees() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+        } catch (err) {
+          console.error('Failed to save to localStorage:', err);
+          showToast('Could not save data locally.', 'error');
+        }
+      }
+
+      // -------------------- AUTHENTICATION --------------------
+
+      function checkAuthSession() {
+        try {
+          const isLoggedIn = sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+          if (isLoggedIn) {
+            showDashboard();
+          } else {
+            showLogin();
+          }
+        } catch (e) {
+          showLogin();
+        }
+      }
+
+      function showDashboard() {
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        renderDashboard();
+      }
+
+      function showLogin() {
+        dashboardView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+        loginPasswordInput.value = '';
+        loginErrorMsg.classList.add('hidden');
+        setTimeout(() => loginPasswordInput.focus(), 50);
+      }
+
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const entered = loginPasswordInput.value;
+
+        if (entered === VALID_PASSWORD) {
+          loginErrorMsg.classList.add('hidden');
+          try {
+            sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
+          } catch (err) { /* ignore */ }
+          showDashboard();
+          showToast('Welcome back! Logged in successfully.', 'success');
+        } else {
+          loginErrorMsg.classList.remove('hidden');
+          loginCard.classList.remove('animate-shake');
+          void loginCard.offsetWidth; // trigger reflow for animation restart
+          loginCard.classList.add('animate-shake');
+          showToast('Wrong Password! Please Try Again.', 'error');
+          loginPasswordInput.focus();
+          loginPasswordInput.select();
+        }
+      });
+
+      togglePasswordBtn.addEventListener('click', function () {
+        const isPwd = loginPasswordInput.type === 'password';
+        loginPasswordInput.type = isPwd ? 'text' : 'password';
+        eyeOpen.classList.toggle('hidden', isPwd);
+        eyeClosed.classList.toggle('hidden', !isPwd);
+      });
+
+      autofillBtn.addEventListener('click', function () {
+        loginPasswordInput.value = VALID_PASSWORD;
+        loginErrorMsg.classList.add('hidden');
+        loginPasswordInput.focus();
+      });
+
+      logoutBtn.addEventListener('click', function () {
+        closeMobileSidebar();
+        try {
+          sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        } catch (err) { /* ignore */ }
+        showLogin();
+        showToast('Logged out successfully.', 'info');
+      });
+
+      // -------------------- MOBILE SIDEBAR DRAWER --------------------
+
+      function openMobileSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+
+      openSidebarBtn.addEventListener('click', openMobileSidebar);
+      closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+      sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+      // -------------------- DASHBOARD RENDERING --------------------
+
+      function updateKPIs() {
+        const count = employees.length;
+        const totalPayroll = employees.reduce((sum, emp) => sum + (Number(emp.salary) || 0), 0);
+        const avgSalary = count > 0 ? Math.round(totalPayroll / count) : 0;
+        const totalAge = employees.reduce((sum, emp) => sum + (Number(emp.age) || 0), 0);
+        const avgAge = count > 0 ? (totalAge / count).toFixed(1) : '0';
+
+        kpiTotalEmployees.textContent = count;
+        kpiTotalPayroll.textContent = formatINR(totalPayroll);
+        kpiAvgSalary.textContent = formatINR(avgSalary);
+        kpiAvgAge.textContent = `${avgAge} yrs`;
+      }
+
+      function getFilteredEmployees() {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return employees;
+
+        return employees.filter((emp) => {
+          return (
+            String(emp.empId).toLowerCase().includes(q) ||
+            String(emp.firstName).toLowerCase().includes(q) ||
+            String(emp.lastName).toLowerCase().includes(q) ||
+            `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(q) ||
+            String(emp.age).toLowerCase().includes(q) ||
+            String(emp.salary).toLowerCase().includes(q) ||
+            String(emp.phoneNo).toLowerCase().includes(q) ||
+            String(emp.address).toLowerCase().includes(q)
+          );
+        });
+      }
+
+      function renderTable() {
+        const filtered = getFilteredEmployees();
+        recordCountBadge.textContent = `Showing ${filtered.length} of ${employees.length} record${employees.length === 1 ? '' : 's'}`;
+
+        if (filtered.length === 0) {
+          tableBody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+
+          if (employees.length === 0) {
+            emptyStateTitle.textContent = 'No employees in directory';
+            emptyStateDesc.textContent = 'Add your first employee record or import an existing employees.csv file to get started.';
+            emptyActionBtn.textContent = 'Add First Employee';
+            emptyActionBtn.dataset.mode = 'add';
+          } else {
+            emptyStateTitle.textContent = 'No matching records found';
+            emptyStateDesc.textContent = `No employee matched "${searchQuery}". Try searching by ID, name, phone, or address.`;
+            emptyActionBtn.textContent = 'Clear Search';
+            emptyActionBtn.dataset.mode = 'clear';
+          }
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        tableBody.innerHTML = filtered.map((emp) => {
+          const fullName = `${emp.firstName} ${emp.lastName}`.trim();
+          const initials = getInitials(emp.firstName, emp.lastName);
+          const avatarStyle = getAvatarColor(emp.empId);
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition-colors group">
+              <td class="py-3.5 pl-5 pr-3 whitespace-nowrap">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full ${avatarStyle} font-display font-bold text-xs flex items-center justify-center shrink-0">
+                    ${escapeHtml(initials)}
+                  </div>
+                  <div class="font-semibold text-slate-900">${escapeHtml(fullName)}</div>
+                </div>
+              </td>
+              <td class="py-3.5 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-semibold">
+                  ${escapeHtml(emp.empId)}
+                </span>
+              </td>
+              <td class="py-3.5 px-3 whitespace-nowrap text-slate-600">
+                ${escapeHtml(emp.age)} yrs
+              </td>
+              <td class="py-3.5 px-3 whitespace-nowrap font-semibold text-emerald-700 tabular-nums">
+                ${formatINR(emp.salary)}
+              </td>
+              <td class="py-3.5 px-3 whitespace-nowrap text-slate-600 font-mono text-xs">
+                ${escapeHtml(emp.phoneNo)}
+              </td>
+              <td class="py-3.5 px-3 text-slate-600 max-w-[220px] truncate" title="${escapeHtml(emp.address)}">
+                ${escapeHtml(emp.address)}
+              </td>
+              <td class="py-3.5 pl-3 pr-5 whitespace-nowrap text-right">
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    data-action="edit"
+                    data-id="${escapeHtml(emp.empId)}"
+                    title="Modify Employee"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 bg-indigo-50/70 hover:bg-indigo-100 transition cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-id="${escapeHtml(emp.empId)}"
+                    title="Remove Employee"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50/70 hover:bg-rose-100 transition cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderDashboard() {
+        updateKPIs();
+        renderTable();
+      }
+
+      // -------------------- LIVE SEARCH --------------------
+
+      searchInput.addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+        renderTable();
+      });
+
+      clearSearchBtn.addEventListener('click', function () {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderTable();
+        searchInput.focus();
+      });
+
+      emptyActionBtn.addEventListener('click', function () {
+        if (emptyActionBtn.dataset.mode === 'clear') {
+          clearSearchBtn.click();
+        } else {
+          openAddModal();
+        }
+      });
+
+      // -------------------- ADD / MODIFY MODAL LOGIC --------------------
+
+      function openAddModal() {
+        closeMobileSidebar();
+        editingEmpId = null;
+        modalTitle.textContent = 'Add New Employee';
+        modalSubtitle.textContent = 'Enter details for all 7 fields matching employees.csv.';
+        saveModalBtn.textContent = 'Save Employee';
+
+        employeeForm.reset();
+        fieldEmpId.readOnly = false;
+        fieldEmpId.classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+
+        employeeModal.classList.remove('hidden');
+        employeeModal.classList.add('flex');
+        setTimeout(() => fieldEmpId.focus(), 50);
+      }
+
+      function openEditModal(empId) {
+        const emp = employees.find((e) => e.empId === empId);
+        if (!emp) return;
+
+        editingEmpId = empId;
+        modalTitle.textContent = 'Modify Employee Details';
+        modalSubtitle.textContent = `Updating record for Employee ID: ${emp.empId}`;
+        saveModalBtn.textContent = 'Update Record';
+
+        fieldEmpId.value = emp.empId;
+        fieldEmpId.readOnly = true;
+        fieldEmpId.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+
+        fieldFirstName.value = emp.firstName;
+        fieldLastName.value = emp.lastName;
+        fieldAge.value = emp.age;
+        fieldSalary.value = emp.salary;
+        fieldPhoneNo.value = emp.phoneNo;
+        fieldAddress.value = emp.address;
+
+        employeeModal.classList.remove('hidden');
+        employeeModal.classList.add('flex');
+        setTimeout(() => fieldFirstName.focus(), 50);
+      }
+
+      function closeEmployeeModal() {
+        employeeModal.classList.add('hidden');
+        employeeModal.classList.remove('flex');
+        editingEmpId = null;
+      }
+
+      employeeForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const empId = fieldEmpId.value.trim();
+        const firstName = fieldFirstName.value.trim();
+        const lastName = fieldLastName.value.trim();
+        const age = Number(fieldAge.value);
+        const salary = Number(fieldSalary.value);
+        const phoneNo = fieldPhoneNo.value.trim();
+        const address = fieldAddress.value.trim();
+
+        if (!empId || !firstName || !lastName || !phoneNo || !address || isNaN(age) || isNaN(salary)) {
+          showToast('Please fill in all fields accurately.', 'error');
+          return;
+        }
+
+        if (editingEmpId === null) {
+          // Duplicate Employee ID Check (matching EMS.py)
+          const exists = employees.some((emp) => emp.empId.toLowerCase() === empId.toLowerCase());
+          if (exists) {
+            showToast(`Employee ID "${empId}" is already in use!`, 'error');
+            fieldEmpId.focus();
+            fieldEmpId.select();
+            return;
+          }
+
+          employees.unshift({ empId, firstName, lastName, age, salary, phoneNo, address });
+          saveEmployees();
+          renderDashboard();
+          closeEmployeeModal();
+          showToast(`Employee ${firstName} ${lastName} (${empId}) added!`, 'success');
+        } else {
+          // Modify existing record
+          const idx = employees.findIndex((emp) => emp.empId === editingEmpId);
+          if (idx !== -1) {
+            employees[idx] = {
+              empId: editingEmpId,
+              firstName,
+              lastName,
+              age,
+              salary,
+              phoneNo,
+              address
+            };
+            saveEmployees();
+            renderDashboard();
+            closeEmployeeModal();
+            showToast(`Record for ${editingEmpId} updated!`, 'success');
+          }
+        }
+      });
+
+      headerAddBtn.addEventListener('click', openAddModal);
+      navAddEmployee.addEventListener('click', openAddModal);
+      navDirectory.addEventListener('click', closeMobileSidebar);
+      closeModalBtn.addEventListener('click', closeEmployeeModal);
+      cancelModalBtn.addEventListener('click', closeEmployeeModal);
+
+      // -------------------- REMOVE EMPLOYEE MODAL LOGIC --------------------
+
+      function openDeleteModal(empId) {
+        const emp = employees.find((e) => e.empId === empId);
+        if (!emp) return;
+
+        pendingDeleteId = empId;
+        deleteEmpName.textContent = `${emp.firstName} ${emp.lastName}`;
+        deleteEmpId.textContent = emp.empId;
+
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('flex');
+      }
+
+      function closeDeleteModal() {
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('flex');
+        pendingDeleteId = null;
+      }
+
+      confirmDeleteBtn.addEventListener('click', function () {
+        if (!pendingDeleteId) return;
+        const removedId = pendingDeleteId;
+        employees = employees.filter((emp) => emp.empId !== removedId);
+        saveEmployees();
+        renderDashboard();
+        closeDeleteModal();
+        showToast(`Employee ${removedId} removed from directory.`, 'info');
+      });
+
+      cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+
+      // Table Action Event Delegation (Edit & Delete buttons)
+      tableBody.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'edit') {
+          openEditModal(id);
+        } else if (action === 'delete') {
+          openDeleteModal(id);
+        }
+      });
+
+      // Close modals on backdrop click or Escape key
+      employeeModal.addEventListener('click', (e) => {
+        if (e.target === employeeModal) closeEmployeeModal();
+      });
+      deleteModal.addEventListener('click', (e) => {
+        if (e.target === deleteModal) closeDeleteModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!employeeModal.classList.contains('hidden')) closeEmployeeModal();
+          if (!deleteModal.classList.contains('hidden')) closeDeleteModal();
+        }
+      });
+
+      // -------------------- CSV EXPORT & IMPORT (employees.csv) --------------------
+
+      /**
+       * Escape a single CSV cell per RFC 4180 (compatible with Python csv.writer).
+       */
+      function escapeCsvCell(value) {
+        const str = String(value ?? '');
+        if (/[",\r\n]/.test(str)) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      }
+
+      function exportToCSV() {
+        closeMobileSidebar();
+        const rows = [CSV_HEADERS.join(',')];
+
+        employees.forEach((emp) => {
+          rows.push([
+            escapeCsvCell(emp.empId),
+            escapeCsvCell(emp.firstName),
+            escapeCsvCell(emp.lastName),
+            escapeCsvCell(emp.age),
+            escapeCsvCell(emp.salary),
+            escapeCsvCell(emp.phoneNo),
+            escapeCsvCell(emp.address)
+          ].join(','));
+        });
+
+        const csvContent = rows.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'employees.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast(`Exported ${employees.length} records to employees.csv`, 'success');
+      }
+
+      /**
+       * Parse CSV text into an array of row arrays, properly handling quoted values.
+       */
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let current = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (char === '"' && next === '"') {
+              current += '"';
+              i++;
+            } else if (char === '"') {
+              inQuotes = false;
+            } else {
+              current += char;
+            }
+          } else {
+            if (char === '"') {
+              inQuotes = true;
+            } else if (char === ',') {
+              row.push(current.trim());
+              current = '';
+            } else if (char === '\r' && next === '\n') {
+              row.push(current.trim());
+              rows.push(row);
+              row = [];
+              current = '';
+              i++;
+            } else if (char === '\n' || char === '\r') {
+              row.push(current.trim());
+              rows.push(row);
+              row = [];
+              current = '';
+            } else {
+              current += char;
+            }
+          }
+        }
+
+        if (current.length > 0 || row.length > 0) {
+          row.push(current.trim());
+          rows.push(row);
+        }
+
+        return rows.filter((r) => r.some((cell) => cell !== ''));
+      }
+
+      function handleCsvImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const text = e.target.result;
+            const rows = parseCSV(text);
+
+            if (rows.length === 0) {
+              showToast('The selected CSV file is empty.', 'error');
+              return;
+            }
+
+            // Detect if first row is header
+            const firstRowLower = rows[0].map((c) => c.toLowerCase());
+            const hasHeader =
+              firstRowLower[0].includes('employee') ||
+              firstRowLower[0] === 'id' ||
+              firstRowLower[1]?.includes('first');
+
+            const dataRows = hasHeader ? rows.slice(1) : rows;
+
+            let addedCount = 0;
+            let updatedCount = 0;
+
+            dataRows.forEach((cols) => {
+              if (cols.length < 7) return;
+
+              const empId = cols[0].trim();
+              if (!empId) return;
+
+              const record = {
+                empId,
+                firstName: cols[1] || '',
+                lastName: cols[2] || '',
+                age: Number(cols[3]) || 0,
+                salary: Number(String(cols[4]).replace(/[^0-9.-]/g, '')) || 0,
+                phoneNo: cols[5] || '',
+                address: cols.slice(6).join(', ').trim()
+              };
+
+              const existingIdx = employees.findIndex(
+                (emp) => emp.empId.toLowerCase() === empId.toLowerCase()
+              );
+
+              if (existingIdx !== -1) {
+                employees[existingIdx] = record;
+                updatedCount++;
+              } else {
+                employees.push(record);
+                addedCount++;
+              }
+            });
+
+            if (addedCount === 0 && updatedCount === 0) {
+              showToast('No valid 7-column employee rows found in CSV.', 'error');
+            } else {
+              saveEmployees();
+              renderDashboard();
+              showToast(
+                `CSV Imported: ${addedCount} added, ${updatedCount} updated.`,
+                'success'
+              );
+            }
+          } catch (err) {
+            console.error('CSV Import Error:', err);
+            showToast('Failed to parse CSV file. Check formatting.', 'error');
+          } finally {
+            csvFileInput.value = '';
+          }
+        };
+
+        reader.onerror = function () {
+          showToast('Error reading the selected file.', 'error');
+          csvFileInput.value = '';
+        };
+
+        reader.readAsText(file);
+      }
+
+      navExportCsv.addEventListener('click', exportToCSV);
+      headerExportBtn.addEventListener('click', exportToCSV);
+      navImportCsv.addEventListener('click', function () {
+        closeMobileSidebar();
+        csvFileInput.click();
+      });
+      csvFileInput.addEventListener('change', handleCsvImport);
+
+      // -------------------- INITIALIZATION --------------------
+      loadEmployees();
+      checkAuthSession();
+    })();
+  </script>
+</body>
+</html>
